@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not schedule %}
+  <p>No valid schedules for this basket.</p>
+{% else %}
+  <nav class="pager">
+    {% if index > 0 %}<a href="/results?i={{ index - 1 }}">Prev</a>{% endif %}
+    <span>Schedule {{ index + 1 }} of {{ total }} · {{ schedule.credits }} credits</span>
+    {% if index < total - 1 %}<a href="/results?i={{ index + 1 }}">Next</a>{% endif %}
+  </nav>
+  <div class="calendar">
+    {% for day in days %}
+    <div class="day">
+      <div class="day-label">{{ day }}</div>
+      <div class="day-body">
+        {% for s in schedule.sections %}{% for m in s.meetings %}{% if m.day == day %}
+        <div class="block risk-{{ s.fill_risk }}" style="{{ block_style(m.start_min, m.end_min) }}">
+          {{ s.course_code }} {{ s.component }}<br>
+          {{ m.start_min | fmt_time }}–{{ m.end_min | fmt_time }}<br>
+          {{ s.seats_open }} open
+        </div>
+        {% endif %}{% endfor %}{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

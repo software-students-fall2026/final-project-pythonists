@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="get" action="/">
+  <input name="q" value="{{ query }}" placeholder="Search course code, e.g. CSCI-UA 202">
+  <button type="submit">Search</button>
+</form>
+{% if query and not results %}<p>No sections match "{{ query }}".</p>{% endif %}
+<ul class="results">
+  {% for s in results %}
+  <li>
+    <strong>{{ s.course_code }}</strong> {{ s.component }} {{ s.section }} · {{ s.instructor }}
+    · {{ [s.capacity - s.enrolled, 0] | max }} / {{ s.capacity }} seats open
+    {% for m in s.meetings %}<span class="meeting">{{ m.day }} {{ m.start_min | fmt_time }}–{{ m.end_min | fmt_time }}</span>{% endfor %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

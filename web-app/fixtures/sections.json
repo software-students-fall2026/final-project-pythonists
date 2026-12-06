@@ -1,0 +1,21 @@
+[
+    {
+      "_id": "2027SP-CSCI-UA-202-001", "term": "2027SP", "course_code": "CSCI-UA 202",
+      "section": "001", "component": "LEC",
+      "linked_component_ids": ["2027SP-CSCI-UA-202-002"],
+      "meetings": [ { "day": "Mon", "start_min": 660, "end_min": 735 }, { "day": "Wed", "start_min": 660, "end_min": 735 } ],
+      "instructor": "Staff", "capacity": 120, "enrolled": 98
+    },
+    {
+      "_id": "2027SP-CSCI-UA-202-002", "term": "2027SP", "course_code": "CSCI-UA 202",
+      "section": "002", "component": "REC", "linked_component_ids": [],
+      "meetings": [ { "day": "Fri", "start_min": 600, "end_min": 675 } ],
+      "instructor": "Staff", "capacity": 30, "enrolled": 28
+    },
+    {
+      "_id": "2027SP-MATH-UA-120-001", "term": "2027SP", "course_code": "MATH-UA 120",
+      "section": "001", "component": "LEC", "linked_component_ids": [],
+      "meetings": [ { "day": "Tue", "start_min": 840, "end_min": 915 }, { "day": "Thu", "start_min": 840, "end_min": 915 } ],
+      "instructor": "Staff", "capacity": 80, "enrolled": 40
+    }
+  ]
