@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Basket {{ basket._id }}</h1>
+<p>Bookmark this page to return to your basket. {{ basket.courses | length }} / {{ max_courses }} courses.</p>
+<p><a href="{{ url_for('main.index', b=basket._id) }}">Search and add courses</a></p>
+
+{% if not basket.courses %}
+  <p>Your basket is empty.</p>
+{% else %}
+<table class="basket">
+  {% for c in basket.courses %}
+  <tr>
+    <td>{{ c.code }}</td>
+    <td>
+      <form method="post" action="{{ url_for('main.set_priority', basket_id=basket._id) }}" class="inline">
+        <input type="hidden" name="code" value="{{ c.code }}">
+        <select name="priority">
+          <option value="must" {% if c.priority == 'must' %}selected{% endif %}>Must</option>
+          <option value="optional" {% if c.priority == 'optional' %}selected{% endif %}>Optional</option>
+        </select>
+        <button type="submit">Save</button>
+      </form>
+    </td>
+    <td>
+      <form method="post" action="{{ url_for('main.remove_course', basket_id=basket._id) }}" class="inline">
+        <input type="hidden" name="code" value="{{ c.code }}">
+        <button type="submit">Remove</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Program</h2>
+<form method="post" action="{{ url_for('main.set_program', basket_id=basket._id) }}">
+  <select name="program_id">
+    <option value="">None</option>
+    {% for p in programs %}
+    <option value="{{ p._id }}" {% if basket.program_id == p._id %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Save program</button>
+</form>
+
+<h2>Preferences</h2>
+{% set prefs = basket.preferences %}
+<form method="post" action="{{ url_for('main.set_preferences', basket_id=basket._id) }}" class="prefs">
+  <label>No classes before
+    <input type="time" name="earliest_start"
+           value="{{ (prefs.earliest_start_min | fmt_time) if prefs.earliest_start_min is not none else '' }}">
+  </label>
+  <label>Max days on campus
+    <select name="max_days">
+      <option value="" {% if prefs.max_days is none %}selected{% endif %}>Any</option>
+      {% for n in range(1, 8) %}
+      <option value="{{ n }}" {% if prefs.max_days == n %}selected{% endif %}>{{ n }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>
+    <input type="checkbox" name="minimize_gaps" {% if prefs.minimize_gaps %}checked{% endif %}>
+    Minimize gaps between classes
+  </label>
+  <button type="submit">Save preferences</button>
+</form>
+<h2>Generate</h2>
+<p><a class="button" href="{{ url_for('main.results', b=basket._id) }}">Generate schedules</a></p>
+<p class="note">Results use sample data until the engine is connected.</p>
+{% endblock %}
