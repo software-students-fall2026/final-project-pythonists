@@ -20,3 +20,17 @@ def parse_time(value):
     if not (0 <= hours < 24 and 0 <= minutes < 60):
         raise ValueError(f"Invalid time: {value}")
     return hours * 60 + minutes
+
+def seats_open(capacity, enrolled):
+    return max(capacity - enrolled, 0)
+
+def fill_risk(capacity, enrolled):
+    """Spec thresholds: >= 25% open = low, >= 10% = medium, otherwise high."""
+    if capacity <= 0:
+        return "high"
+    ratio = seats_open(capacity, enrolled) / capacity
+    if ratio >= 0.25:
+        return "low"
+    if ratio >= 0.10:
+        return "medium"
+    return "high"

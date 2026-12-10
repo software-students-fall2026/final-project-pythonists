@@ -32,3 +32,7 @@ main { padding: 16px; max-width: 1100px; }
 .status-met { border-left-color: #2e7d32; }
 .status-partial { border-left-color: #e0a800; }
 .status-unmet { border-left-color: #c62828; }}
+.badge a { color: inherit; text-decoration: none; }
+.badge a:hover { text-decoration: underline; }
+.alternatives { list-style: none; padding: 0; }
+.alt { padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; }

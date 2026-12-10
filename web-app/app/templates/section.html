@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('main.results', i=results_index, b=basket_id) }}">Back to schedule</a></p>
+{% set risk = fill_risk(section.capacity, section.enrolled) %}
+<h1>{{ section.course_code }} {{ section.component }} {{ section.section }}</h1>
+<p>{{ section.instructor }}</p>
+<ul>
+  {% for m in section.meetings %}
+  <li>{{ m.day }} {{ m.start_min | fmt_time }}–{{ m.end_min | fmt_time }}</li>
+  {% else %}
+  <li>Online or TBA</li>
+  {% endfor %}
+</ul>
+<p class="badge risk-{{ risk }}">{{ seats_open(section.capacity, section.enrolled) }} / {{ section.capacity }} seats open · {{ risk }} risk</p>
+<h2>If this section fills</h2>
+{% if alternatives %}
+  <p>These sections fit the rest of your schedule:</p>
+  <ul class="alternatives">
+    {% for a in alternatives %}
+    {% set a_risk = fill_risk(a.capacity, a.enrolled) %}
+    <li class="alt risk-{{ a_risk }}">
+      <strong>{{ a.course_code }} {{ a.component }} {{ a.section }}</strong> · {{ a.instructor }}
+      {% for m in a.meetings %}<span class="meeting">{{ m.day }} {{ m.start_min | fmt_time }}–{{ m.end_min | fmt_time }}</span>{% endfor %}
+      · {{ seats_open(a.capacity, a.enrolled) }} open · {{ a_risk }} risk
+    </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No alternative sections fit the rest of this schedule.</p>
+{% endif %}
+<p class="note">Alternatives use sample data until the engine is connected.</p>
+{% endblock %}

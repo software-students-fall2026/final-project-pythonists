@@ -6,7 +6,7 @@
         "sections": [
           { "section_id": "2027SP-CSCI-UA-202-001", "course_code": "CSCI-UA 202", "component": "LEC",
             "meetings": [ { "day": "Mon", "start_min": 660, "end_min": 735 }, { "day": "Wed", "start_min": 660, "end_min": 735 } ],
-            "seats_open": 22, "fill_risk": "low" },
+            "seats_open": 22, "fill_risk": "medium" },
           { "section_id": "2027SP-CSCI-UA-202-002", "course_code": "CSCI-UA 202", "component": "REC",
             "meetings": [ { "day": "Fri", "start_min": 600, "end_min": 675 } ],
             "seats_open": 2, "fill_risk": "high" },
