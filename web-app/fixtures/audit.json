@@ -1,0 +1,13 @@
+{
+    "program_id": "cs-ba-cas",
+    "requirements": [
+      { "label": "Core courses", "status": "met", "needed": 1, "have": 1,
+        "satisfied_by": ["CSCI-UA 202"], "may_double_count": true },
+      { "label": "Systems track", "status": "partial", "needed": 2, "have": 1,
+        "satisfied_by": ["CSCI-UA 202"], "may_double_count": true },
+      { "label": "Electives", "status": "unmet", "needed": 2, "have": 0,
+        "satisfied_by": [], "may_double_count": false },
+      { "label": "Math", "status": "partial", "needed": 8, "have": 4,
+        "satisfied_by": ["MATH-UA 120"], "may_double_count": false }
+    ]
+  }

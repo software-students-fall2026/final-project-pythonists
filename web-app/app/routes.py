@@ -85,19 +85,28 @@ def set_preferences(basket_id):
 @bp.route("/results")
 def results():
     basket_id = request.args.get("b")
-    payload = data.get_schedules()
-    schedules = payload["schedules"]
+    basket = data.get_basket(basket_id) if basket_id else None
+    basket_id = basket["_id"] if basket else None  # ignore unknown basket IDs
+
+    schedules = data.get_schedules()["schedules"]
     if not schedules:
         return render_template(
-            "results.html", schedule=None, index=0, total=0, days=DAYS, basket_id=basket_id
+            "results.html", schedule=None, index=0, total=0,
+            days=DAYS, basket_id=basket_id, audit=None,
         )
     index = request.args.get("i", default=0, type=int)
     index = max(0, min(index, len(schedules) - 1))
+    schedule = schedules[index]
+    audit = None
+    if basket and basket["program_id"]:
+        codes = sorted({s["course_code"] for s in schedule["sections"]})
+        audit = data.get_audit(basket["program_id"], codes)
     return render_template(
         "results.html",
-        schedule=schedules[index],
+        schedule=schedule,
         index=index,
         total=len(schedules),
         days=DAYS,
         basket_id=basket_id,
+        audit=audit,
     )
