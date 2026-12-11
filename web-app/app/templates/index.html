@@ -1,9 +1,23 @@
 {% extends "base.html" %}
 {% block content %}
+{% if basket %}
+  <p class="basket-bar">
+    Adding to basket
+    <a href="{{ url_for('main.basket_page', basket_id=basket._id) }}">{{ basket._id }}</a>
+    · {{ basket.courses | length }} courses
+  </p>
+{% else %}
+  <form method="post" action="{{ url_for('main.new_basket') }}">
+    <button type="submit">New basket</button>
+  </form>
+{% endif %}
+
 <form method="get" action="/">
+  {% if basket %}<input type="hidden" name="b" value="{{ basket._id }}">{% endif %}
   <input name="q" value="{{ query }}" placeholder="Search course code, e.g. CSCI-UA 202">
   <button type="submit">Search</button>
 </form>
+
 {% if query and not results %}<p>No sections match "{{ query }}".</p>{% endif %}
 <ul class="results">
   {% for s in results %}
@@ -11,6 +25,16 @@
     <strong>{{ s.course_code }}</strong> {{ s.component }} {{ s.section }} · {{ s.instructor }}
     · {{ [s.capacity - s.enrolled, 0] | max }} / {{ s.capacity }} seats open
     {% for m in s.meetings %}<span class="meeting">{{ m.day }} {{ m.start_min | fmt_time }}–{{ m.end_min | fmt_time }}</span>{% endfor %}
+    {% if basket %}
+      {% if s.course_code in in_basket %}
+        <span class="added">In basket</span>
+      {% else %}
+        <form method="post" action="{{ url_for('main.add_course', basket_id=basket._id) }}" class="inline">
+          <input type="hidden" name="code" value="{{ s.course_code }}">
+          <button type="submit">Add</button>
+        </form>
+      {% endif %}
+    {% endif %}
   </li>
   {% endfor %}
 </ul>

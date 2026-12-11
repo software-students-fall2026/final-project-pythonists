@@ -8,6 +8,13 @@
 </head>
 <body>
   <header><a href="/">Albert Planner</a> <a href="/results">Results</a></header>
-  <main>{% block content %}{% endblock %}</main>
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+      <ul class="flash">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>

@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
+{% if basket_id %}
+  <p><a href="{{ url_for('main.basket_page', basket_id=basket_id) }}">Back to basket</a></p>
+{% endif %}
 {% if not schedule %}
   <p>No valid schedules for this basket.</p>
 {% else %}
   <nav class="pager">
-    {% if index > 0 %}<a href="/results?i={{ index - 1 }}">Prev</a>{% endif %}
+    {% if index > 0 %}<a href="{{ url_for('main.results', i=index - 1, b=basket_id) }}">Prev</a>{% endif %}
     <span>Schedule {{ index + 1 }} of {{ total }} · {{ schedule.credits }} credits</span>
-    {% if index < total - 1 %}<a href="/results?i={{ index + 1 }}">Next</a>{% endif %}
+    {% if index < total - 1 %}<a href="{{ url_for('main.results', i=index + 1, b=basket_id) }}">Next</a>{% endif %}
   </nav>
   <div class="calendar">
     {% for day in days %}
