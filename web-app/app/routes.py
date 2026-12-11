@@ -109,4 +109,21 @@ def results():
         days=DAYS,
         basket_id=basket_id,
         audit=audit,
+        schedule_ids=",".join(s["section_id"] for s in schedule["sections"]),
+    )
+
+@bp.route("/section/<section_id>")
+def section_detail(section_id):
+    section = data.get_section(section_id)
+    if section is None:
+        abort(404)
+    schedule_ids = [s for s in request.args.get("schedule", "").split(",") if s]
+    backups = data.get_backups(section_id, schedule_ids)
+    alternatives = [a for a in map(data.get_section, backups["alternatives"]) if a]
+    return render_template(
+        "section.html",
+        section=section,
+        alternatives=alternatives,
+        basket_id=request.args.get("b"),
+        results_index=request.args.get("i", default=0, type=int),
     )

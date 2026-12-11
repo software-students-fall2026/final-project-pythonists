@@ -100,3 +100,13 @@ def get_audit(program_id, course_codes):
     """Requirement audit for a program. Returns the fixture until the engine's
     POST /audit is live (task 3)."""
     return _load("audit.json")
+
+def get_section(section_id):
+    return next((s for s in _load("sections.json") if s["_id"] == section_id), None)
+
+def get_backups(section_id, schedule_ids):
+    """Alternatives for a section. Returns the fixture until the engine's
+    GET /backups is live (task 3)."""
+    return _load("backups.json").get(
+        section_id, {"section_id": section_id, "alternatives": []}
+    )

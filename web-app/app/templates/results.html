@@ -13,7 +13,7 @@
   </nav>
   <ul class="badges">
     {% for s in schedule.sections %}
-    <li class="badge risk-{{ s.fill_risk }}">{{ s.course_code }} {{ s.component }} ({{ s.seats_open }} open) {{ s.fill_risk }} risk</li>
+        <li class="badge risk-{{ s.fill_risk }}"><a href="{{ url_for('main.section_detail', section_id=s.section_id, schedule=schedule_ids, b=basket_id, i=index) }}">{{ s.course_code }} {{ s.component }} ({{ s.seats_open }} open) {{ s.fill_risk }} risk</a></li>
     {% endfor %}
   </ul>
   <div class="results-layout {% if audit %}with-audit{% endif %}">
