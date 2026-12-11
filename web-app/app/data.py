@@ -96,3 +96,7 @@ def set_preferences(basket_id, earliest_start_min, max_days, minimize_gaps):
         "max_days": max_days,
         "minimize_gaps": bool(minimize_gaps),
     }
+def get_audit(program_id, course_codes):
+    """Requirement audit for a program. Returns the fixture until the engine's
+    POST /audit is live (task 3)."""
+    return _load("audit.json")

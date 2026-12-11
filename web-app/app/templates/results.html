@@ -11,21 +11,43 @@
     <span>Schedule {{ index + 1 }} of {{ total }} · {{ schedule.credits }} credits</span>
     {% if index < total - 1 %}<a href="{{ url_for('main.results', i=index + 1, b=basket_id) }}">Next</a>{% endif %}
   </nav>
-  <div class="calendar">
-    {% for day in days %}
-    <div class="day">
-      <div class="day-label">{{ day }}</div>
-      <div class="day-body">
-        {% for s in schedule.sections %}{% for m in s.meetings %}{% if m.day == day %}
-        <div class="block risk-{{ s.fill_risk }}" style="{{ block_style(m.start_min, m.end_min) }}">
-          {{ s.course_code }} {{ s.component }}<br>
-          {{ m.start_min | fmt_time }}–{{ m.end_min | fmt_time }}<br>
-          {{ s.seats_open }} open
-        </div>
-        {% endif %}{% endfor %}{% endfor %}
-      </div>
-    </div>
+  <ul class="badges">
+    {% for s in schedule.sections %}
+    <li class="badge risk-{{ s.fill_risk }}">{{ s.course_code }} {{ s.component }} ({{ s.seats_open }} open) {{ s.fill_risk }} risk</li>
     {% endfor %}
+  </ul>
+  <div class="results-layout {% if audit %}with-audit{% endif %}">
+    <div class="calendar">
+      {% for day in days %}
+      <div class="day">
+        <div class="day-label">{{ day }}</div>
+        <div class="day-body">
+          {% for s in schedule.sections %}{% for m in s.meetings %}{% if m.day == day %}
+          <div class="block risk-{{ s.fill_risk }}" style="{{ block_style(m.start_min, m.end_min) }}">
+            {{ s.course_code }} {{ s.component }}<br>
+            {{ m.start_min | fmt_time }}–{{ m.end_min | fmt_time }}<br>
+            {{ s.seats_open }} open
+          </div>
+          {% endif %}{% endfor %}{% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if audit %}
+    <aside class="audit">
+      <h2>Requirements</h2>
+      <ul>
+        {% for r in audit.requirements %}
+        <li class="req status-{{ r.status }}">
+          <div class="req-head"><span>{{ r.label }}</span><span class="req-status">{{ r.status }}</span></div>
+          <div class="req-progress">{{ r.have }} / {{ r.needed }}</div>
+          {% if r.satisfied_by %}<div class="req-courses">{{ r.satisfied_by | join(", ") }}</div>{% endif %}
+          {% if r.may_double_count %}<div class="req-note">May double count</div>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </aside>
+    {% endif %}
   </div>
 {% endif %}
 {% endblock %}
