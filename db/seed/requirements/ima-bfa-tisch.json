@@ -1,0 +1,113 @@
+{
+  "_id": "ima-bfa-tisch",
+  "name": "Interactive Media Arts BFA (Tisch)",
+  "rules": {
+    "type": "all_of",
+    "label": "IMA major",
+    "children": [
+      { "type": "all_of", "label": "IMA Cohort",
+        "children": [{ "type": "course", "code": "IMNY-UT 99" }] },
+      { "type": "all_of", "label": "Creative Computing",
+        "children": [{ "type": "course", "code": "IMNY-UT 101" }] },
+      { "type": "all_of", "label": "Communications Lab",
+        "children": [{ "type": "course", "code": "IMNY-UT 102" }] },
+      { "type": "all_of", "label": "Capstone",
+        "children": [{ "type": "course", "code": "IMNY-UT 400" }] },
+      {
+        "type": "n_of",
+        "label": "A. Programming and Data",
+        "n": 1,
+        "children": [
+          { "type": "course", "code": "IMNY-UT 220" },
+          { "type": "course", "code": "IMNY-UT 221" },
+          { "type": "course", "code": "IMNY-UT 222" },
+          { "type": "course", "code": "IMNY-UT 223" },
+          { "type": "course", "code": "IMNY-UT 224" },
+          { "type": "course", "code": "IMNY-UT 231" },
+          { "type": "course", "code": "IMNY-UT 295" }
+        ]
+      },
+      {
+        "type": "n_of",
+        "label": "B. Physical Computing",
+        "n": 1,
+        "children": [
+          { "type": "course", "code": "IMNY-UT 240" },
+          { "type": "course", "code": "IMNY-UT 243" },
+          { "type": "course", "code": "IMNY-UT 245" },
+          { "type": "course", "code": "IMNY-UT 253" }
+        ]
+      },
+      {
+        "type": "n_of",
+        "label": "C. Media Arts",
+        "n": 1,
+        "children": [
+          { "type": "course", "code": "IMNY-UT 282" },
+          { "type": "course", "code": "IMNY-UT 288" },
+          { "type": "course", "code": "IMNY-UT 291" }
+        ]
+      },
+      {
+        "type": "n_of",
+        "label": "D. Technology and Society",
+        "n": 1,
+        "children": [
+          { "type": "course", "code": "IMNY-UT 203" },
+          { "type": "course", "code": "IMNY-UT 272" },
+          { "type": "course", "code": "IMNY-UT 273" }
+        ]
+      },
+      {
+        "type": "n_of",
+        "label": "E. Design and Fabrication",
+        "n": 1,
+        "children": [
+          { "type": "course", "code": "IMNY-UT 252" },
+          { "type": "course", "code": "IMNY-UT 261" },
+          { "type": "course", "code": "IMNY-UT 262" },
+          { "type": "course", "code": "IMNY-UT 265" }
+        ]
+      },
+      {
+        "type": "n_of",
+        "label": "F. Project Development and Research",
+        "n": 1,
+        "children": [
+          { "type": "course", "code": "IMNY-UT 205" },
+          { "type": "course", "code": "IMNY-UT 206" },
+          { "type": "course", "code": "IMNY-UT 291" }
+        ]
+      },
+      {
+        "type": "credits_from",
+        "label": "IMA elective credits (bulletin examples)",
+        "credits": 24,
+        "children": [
+          { "type": "course", "code": "IMNY-UT 201" },
+          { "type": "course", "code": "IMNY-UT 220" },
+          { "type": "course", "code": "IMNY-UT 224" },
+          { "type": "course", "code": "IMNY-UT 228" },
+          { "type": "course", "code": "IMNY-UT 232" },
+          { "type": "course", "code": "IMNY-UT 233" },
+          { "type": "course", "code": "IMNY-UT 240" },
+          { "type": "course", "code": "IMNY-UT 241" },
+          { "type": "course", "code": "IMNY-UT 242" },
+          { "type": "course", "code": "IMNY-UT 244" },
+          { "type": "course", "code": "IMNY-UT 248" },
+          { "type": "course", "code": "IMNY-UT 250" },
+          { "type": "course", "code": "IMNY-UT 251" },
+          { "type": "course", "code": "IMNY-UT 260" },
+          { "type": "course", "code": "IMNY-UT 270" },
+          { "type": "course", "code": "IMNY-UT 271" },
+          { "type": "course", "code": "IMNY-UT 281" },
+          { "type": "course", "code": "IMNY-UT 285" },
+          { "type": "course", "code": "IMNY-UT 290" },
+          { "type": "course", "code": "IMNY-UT 9001" },
+          { "type": "course", "code": "IMNY-UT 9260" },
+          { "type": "course", "code": "IMNY-UT 9281" }
+        ]
+      }
+    ]
+  }
+}
