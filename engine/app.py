@@ -3,7 +3,10 @@
 import os
 
 from flask import Flask
+from pymongo import MongoClient
 from werkzeug.exceptions import HTTPException
+
+from audit.routes import audit
 
 
 def create_app(config=None):
@@ -14,6 +17,10 @@ def create_app(config=None):
     )
     if config:
         app.config.update(config)
+
+    client = MongoClient(app.config["MONGO_URI"], connect=False, serverSelectionTimeoutMS=5000)
+    app.extensions["mongo_db"] = client[app.config["MONGO_DB"]]
+    app.register_blueprint(audit)
 
     @app.get("/health")
     def health():
