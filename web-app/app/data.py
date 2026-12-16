@@ -1,4 +1,4 @@
-import json
+import json, requests
 import os
 import secrets
 
@@ -96,11 +96,25 @@ def set_preferences(basket_id, earliest_start_min, max_days, minimize_gaps):
         "max_days": max_days,
         "minimize_gaps": bool(minimize_gaps),
     }
+ENGINE_TIMEOUT = 5
 def get_audit(program_id, course_codes):
-    """Requirement audit for a program. Returns the fixture until the engine's
-    POST /audit is live (task 3)."""
-    return _load("audit.json")
-
+    """Requirement audit from the engine. Uses the fixture when no engine is
+    configured (local development), and returns None if the engine fails so
+    the results page hides the panel instead of crashing."""
+    engine_url = os.environ.get("ENGINE_URL")
+    if not engine_url:
+        return _load("audit.json")
+    try:
+        res = requests.post(
+            f"{engine_url}/audit",
+            json={"program_id": program_id, "course_codes": course_codes},
+            timeout=ENGINE_TIMEOUT,
+        )
+    except requests.RequestException:
+        return None
+    if res.status_code != 200:
+        return None
+    return res.json()
 def get_section(section_id):
     return next((s for s in _load("sections.json") if s["_id"] == section_id), None)
 
