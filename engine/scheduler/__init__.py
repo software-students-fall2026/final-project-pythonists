@@ -1,0 +1,1 @@
+"""Build conflict-free schedules from course sections."""

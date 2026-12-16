@@ -45,7 +45,7 @@ def test_results_index_clamped(client):
 
 
 def test_results_no_schedules(client, monkeypatch):
-    monkeypatch.setattr(data, "get_schedules", lambda: {"count": 0, "schedules": []})
+    monkeypatch.setattr(data, "get_schedules", lambda basket=None: {"count": 0, "schedules": []})
     res = client.get("/results")
     assert b"No valid schedules" in res.data
 

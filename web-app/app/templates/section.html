@@ -25,8 +25,9 @@
     </li>
     {% endfor %}
   </ul>
+{% elif backups_failed %}
+  <p>Alternatives could not be loaded. Try again soon.</p>
 {% else %}
   <p>No alternative sections fit the rest of this schedule.</p>
 {% endif %}
-<p class="note">Alternatives use sample data until the engine is connected.</p>
 {% endblock %}
