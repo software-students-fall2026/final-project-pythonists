@@ -6,10 +6,13 @@
 {% if not schedule %}
   <p>No valid schedules for this basket.</p>
 {% else %}
-  <nav class="pager">
+  <nav class="pager" style="align-items: center; flex-wrap: wrap;">
     {% if index > 0 %}<a href="{{ url_for('main.results', i=index - 1, b=basket_id) }}">Prev</a>{% endif %}
     <span>Schedule {{ index + 1 }} of {{ total }} · {{ schedule.credits }} credits</span>
     {% if index < total - 1 %}<a href="{{ url_for('main.results', i=index + 1, b=basket_id) }}">Next</a>{% endif %}
+    {% if total > 1 %}
+      <a class="button" href="{{ url_for('main.results', i=index, b=basket_id, compare=(index + 1) % total) }}">Compare</a>
+    {% endif %}
   </nav>
   <ul class="badges">
     {% for s in schedule.sections %}

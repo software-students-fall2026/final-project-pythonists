@@ -7,7 +7,11 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header><a href="/">Albert Planner</a> <a href="/results">Results</a></header>
+  <header>
+    <a href="/">Albert Planner</a>
+    {% set current_basket = basket._id if basket else basket_id | default(none) %}
+    <a href="{{ url_for('main.results', b=current_basket, i=index | default(none)) }}">Results</a>
+  </header>
   <main>
     {% with messages = get_flashed_messages() %}
       {% if messages %}
