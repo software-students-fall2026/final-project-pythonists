@@ -1,10 +1,13 @@
-import json, requests
+import json
 import os
 import secrets
+import requests
 
 FIXTURE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fixtures")
 MAX_COURSES = 15
 PRIORITIES = ("must", "optional")
+ENGINE_TIMEOUT = 5
+CREDIT_RANGE = {"min": 0, "max": 24}
 BASKETS = {}
 
 def _load(name):
@@ -17,14 +20,57 @@ def search_sections(query):
         return []
     return [s for s in _load("sections.json") if q in s["course_code"]]
 
-def get_schedules():
-    return _load("schedules.json")
-
 def known_course_codes():
     return {s["course_code"] for s in _load("sections.json")}
 
 def list_programs():
     return _load("programs.json")
+
+def get_section(section_id):
+    return next((s for s in _load("sections.json") if s["_id"] == section_id), None)
+
+def _sample_schedules():
+    return dict(_load("schedules.json"), sample=True)
+
+def get_schedules(basket=None):
+    engine_url = os.environ.get("ENGINE_URL")
+    if not engine_url or not basket or not basket["courses"]:
+        return _sample_schedules()
+    payload = {
+        "term": basket["term"],
+        "courses": basket["courses"],
+        "credits": CREDIT_RANGE,
+        "preferences": basket["preferences"],
+        "limit": 50,
+    }
+    try:
+        res = requests.post(f"{engine_url}/schedules", json=payload, timeout=ENGINE_TIMEOUT)
+    except requests.RequestException:
+        return _sample_schedules()
+    if res.status_code != 200:
+        return _sample_schedules()
+    return res.json()
+
+def get_audit(program_id, course_codes):
+    engine_url = os.environ.get("ENGINE_URL")
+    if not engine_url:
+        return _load("audit.json")
+    try:
+        res = requests.post(
+            f"{engine_url}/audit",
+            json={"program_id": program_id, "course_codes": course_codes},
+            timeout=ENGINE_TIMEOUT,
+        )
+    except requests.RequestException:
+        return None
+    if res.status_code != 200:
+        return None
+    return res.json()
+
+def get_backups(section_id, schedule_ids):
+    return _load("backups.json").get(
+        section_id, {"section_id": section_id, "alternatives": []}
+    )
 
 def default_preferences():
     return {"earliest_start_min": None, "max_days": None, "minimize_gaps": False}
@@ -96,31 +142,3 @@ def set_preferences(basket_id, earliest_start_min, max_days, minimize_gaps):
         "max_days": max_days,
         "minimize_gaps": bool(minimize_gaps),
     }
-ENGINE_TIMEOUT = 5
-def get_audit(program_id, course_codes):
-    """Requirement audit from the engine. Uses the fixture when no engine is
-    configured (local development), and returns None if the engine fails so
-    the results page hides the panel instead of crashing."""
-    engine_url = os.environ.get("ENGINE_URL")
-    if not engine_url:
-        return _load("audit.json")
-    try:
-        res = requests.post(
-            f"{engine_url}/audit",
-            json={"program_id": program_id, "course_codes": course_codes},
-            timeout=ENGINE_TIMEOUT,
-        )
-    except requests.RequestException:
-        return None
-    if res.status_code != 200:
-        return None
-    return res.json()
-def get_section(section_id):
-    return next((s for s in _load("sections.json") if s["_id"] == section_id), None)
-
-def get_backups(section_id, schedule_ids):
-    """Alternatives for a section. Returns the fixture until the engine's
-    GET /backups is live (task 3)."""
-    return _load("backups.json").get(
-        section_id, {"section_id": section_id, "alternatives": []}
-    )

@@ -24,7 +24,6 @@ def _get_or_404(basket_id):
     return basket
 
 def _apply(basket_id, action):
-    """Run a basket change, show any validation error, return to the basket page."""
     _get_or_404(basket_id)
     try:
         action()
@@ -86,13 +85,15 @@ def set_preferences(basket_id):
 def results():
     basket_id = request.args.get("b")
     basket = data.get_basket(basket_id) if basket_id else None
-    basket_id = basket["_id"] if basket else None  # ignore unknown basket IDs
+    basket_id = basket["_id"] if basket else None
 
-    schedules = data.get_schedules()["schedules"]
+    payload = data.get_schedules(basket)
+    schedules = payload["schedules"]
+    sample = payload.get("sample", False)
     if not schedules:
         return render_template(
             "results.html", schedule=None, index=0, total=0,
-            days=DAYS, basket_id=basket_id, audit=None,
+            days=DAYS, basket_id=basket_id, audit=None, sample=sample,
         )
     index = request.args.get("i", default=0, type=int)
     index = max(0, min(index, len(schedules) - 1))
@@ -110,6 +111,7 @@ def results():
         basket_id=basket_id,
         audit=audit,
         schedule_ids=",".join(s["section_id"] for s in schedule["sections"]),
+        sample=sample,
     )
 
 @bp.route("/section/<section_id>")
