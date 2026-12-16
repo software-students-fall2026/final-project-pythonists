@@ -7,7 +7,7 @@
   <p class="note">Sample data: schedule generation isn't available yet, so these are example schedules, not ones generated from your basket.</p>
 {% endif %}
 {% if not schedule %}
-  <p>No valid schedules for this basket.</p>
+  <p>{{ error or "No valid schedules for this basket." }}</p>
 {% else %}
   <nav class="pager" style="align-items: center; flex-wrap: wrap;">
     {% if index > 0 %}<a href="{{ url_for('main.results', i=index - 1, b=basket_id) }}">Prev</a>{% endif %}

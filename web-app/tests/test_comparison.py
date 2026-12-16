@@ -38,7 +38,7 @@ def test_invalid_pair_keeps_original_result(client, other):
 
 @pytest.mark.parametrize("size", [0, 1])
 def test_no_compare_for_fewer_than_two_results(client, schedules, monkeypatch, size):
-    monkeypatch.setattr(data, "get_schedules", lambda: {"schedules": schedules[:size]})
+    monkeypatch.setattr(data, "get_schedules", lambda basket=None: {"schedules": schedules[:size]})
     page = client.get("/results?compare=1")
     assert page.status_code == 200
     assert "Compare" not in page.text
@@ -63,7 +63,7 @@ def test_gap_totals_ignore_overnight_and_back_to_back_meetings(schedules):
 
 def test_no_invented_time_for_online_courses(client, schedules, monkeypatch):
     schedules[1]["sections"][0]["meetings"] = []
-    monkeypatch.setattr(data, "get_schedules", lambda: {"schedules": schedules})
+    monkeypatch.setattr(data, "get_schedules", lambda basket=None: {"schedules": schedules})
     page = client.get("/results?compare=1").text
     assert "No set time" in page
     assert "exclude sections without a scheduled meeting" in page
@@ -78,7 +78,7 @@ def test_third_schedule_keeps_first_choice_and_basket(client, schedules, monkeyp
     third = deepcopy(schedules[0])
     third["sections"][1]["meetings"] = [{"day": "Thu", "start_min": 960, "end_min": 1035}]
     third["sections"][1]["fill_risk"] = "low"
-    monkeypatch.setattr(data, "get_schedules", lambda: {"schedules": [*schedules, third]})
+    monkeypatch.setattr(data, "get_schedules", lambda basket=None: {"schedules": [*schedules, third]})
     page = unescape(client.get(f"/results?b={bid}&i=0&compare=2").text)
     assert "1 fewer class day and 45 min more" in page
     assert '<option value="2" selected>Schedule 3' in page
