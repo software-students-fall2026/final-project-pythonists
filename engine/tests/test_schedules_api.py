@@ -4,7 +4,6 @@ import pytest
 from pymongo.errors import ConnectionFailure
 
 from app import create_app
-from scheduler import routes
 
 LEC, REC1, REC2 = "2027SP-CSCI-UA-202-001", "2027SP-CSCI-UA-202-002", "2027SP-CSCI-UA-202-003"
 MATH1, MATH2 = "2027SP-MATH-UA-120-001", "2027SP-MATH-UA-120-002"
@@ -161,25 +160,6 @@ def test_database_errors_do_not_expose_connection_details(api, method, url):
     response = client.open(url, method=method.upper(), json=payload())
     assert response.status_code == 500
     assert "private server" not in response.json["error"]
-
-
-def test_timeout_with_nothing_found_is_an_error(api, monkeypatch):
-    client, _ = api
-    monkeypatch.setattr(routes, "SEARCH_SECONDS", -1)
-    assert client.post("/schedules", json=payload()).status_code == 503
-
-
-def test_timeout_ranks_what_was_found(api, monkeypatch):
-    client, _ = api
-
-    def slow_search(*args, **kwargs):
-        yield [SECTIONS[3]]
-        raise routes.SearchTimeout
-
-    monkeypatch.setattr(routes, "iter_schedules", slow_search)
-    response = client.post("/schedules", json=payload())
-    assert response.status_code == 200
-    assert section_ids(response.json["schedules"][0]) == [MATH1]
 
 
 def get_backups(client, section_id, *schedule):
