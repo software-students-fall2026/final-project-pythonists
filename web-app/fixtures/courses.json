@@ -1,0 +1,14 @@
+[
+  {
+    "_id": "CSCI-UA 202",
+    "department": "CSCI-UA",
+    "title": "Operating Systems",
+    "credits": 4
+  },
+  {
+    "_id": "MATH-UA 120",
+    "department": "MATH-UA",
+    "title": "Discrete Mathematics",
+    "credits": 4
+  }
+]

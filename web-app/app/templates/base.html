@@ -3,20 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Albert Planner</title>
+  <title>{% block title %}Albert Planner{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='registrar.css') }}">
 </head>
 <body>
-  <header>
-    <a href="/">Albert Planner</a>
-    {% set current_basket = basket._id if basket else basket_id | default(none) %}
-    <a href="{{ url_for('main.results', b=current_basket, i=index | default(none)) }}">Results</a>
+  {% set current_basket = plan._id if plan else none %}
+  {% set home = url_for('main.index', b=current_basket) %}
+  {% set basket_url = url_for('main.basket_page', basket_id=current_basket) if plan else none %}
+  {% macro basket_label() -%}
+    <span>Basket ({{ selected|length }}<span class="wide"> course{{ 's' if selected|length != 1 }},&nbsp;</span><span class="small">)</span></span><span>{{ total_credits }} credit{{ 's' if total_credits != 1 }}<span class="wide">)</span></span>
+  {%- endmacro %}
+  <header class="site">
+    <div class="width">
+      <a class="name" href="{{ home }}">Albert Planner</a>
+      <span class="term">Spring 2027</span>
+      <nav>
+        <a href="{{ home }}" {% if request.endpoint == 'main.index' %}aria-current="page"{% endif %}>Courses</a>
+        {% if request.endpoint in ('main.results', 'main.section_detail') %}
+          <a href="{{ url_for('main.results', b=current_basket, i=index|default(results_index|default(none))) }}">Results</a>
+        {% endif %}
+        {% if plan %}<a href="{{ basket_url }}" {% if request.endpoint == 'main.basket_page' %}aria-current="page"{% endif %} class="basket-total">{{ basket_label() }}</a>
+        {% else %}<form method="post" action="{{ url_for('main.new_basket') }}"><button class="link basket-total">{{ basket_label() }}</button></form>{% endif %}
+      </nav>
+    </div>
   </header>
-  <main>
+  <main class="width {{ request.endpoint.split('.')[-1] if request.endpoint else '' }}">
     {% with messages = get_flashed_messages() %}
-      {% if messages %}
-      <ul class="flash">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
-      {% endif %}
+      {% if messages %}<ul class="flash" role="alert">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>

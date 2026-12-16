@@ -1,41 +1,63 @@
 {% extends "base.html" %}
+{% block title %}Course Search | Albert Planner{% endblock %}
+{% macro clock(value) -%}
+{{ (value//60)%12 or 12 }}:{{ '%02d' % (value%60) }} {{ 'am' if value<720 else 'pm' }}
+{%- endmacro %}
 {% block content %}
-{% if basket %}
-  <p class="basket-bar">
-    Adding to basket
-    <a href="{{ url_for('main.basket_page', basket_id=basket._id) }}">{{ basket._id }}</a>
-    · {{ basket.courses | length }} courses
-  </p>
-{% else %}
-  <form method="post" action="{{ url_for('main.new_basket') }}">
-    <button type="submit">New basket</button>
-  </form>
-{% endif %}
-
-<form method="get" action="/">
-  {% if basket %}<input type="hidden" name="b" value="{{ basket._id }}">{% endif %}
-  <input name="q" value="{{ query }}" placeholder="Search course code, e.g. CSCI-UA 202">
-  <button type="submit">Search</button>
+<form class="filters" role="search" method="get" action="/">
+  {% if current_basket %}<input type="hidden" name="b" value="{{ current_basket }}">{% endif %}
+  <label>Course title or code<input type="search" name="q" placeholder="e.g. CSCI-UA 202" value="{{ request.args.get('q', '') }}" autocomplete="off"></label>
+  <label>Subject<select id="subject">
+    <option value="">All subjects</option>
+    {% for code,name in subjects.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+  </select></label>
+  {% if query %}<a id="clear" href="{{ home }}">Reset</a>{% else %}<button type="button" id="clear">Reset</button>{% endif %}
+  <noscript><button>Search</button></noscript>
 </form>
-
-{% if query and not results %}<p>No sections match "{{ query }}".</p>{% endif %}
-<ul class="results">
-  {% for s in results %}
-  <li>
-    <strong>{{ s.course_code }}</strong> {{ s.component }} {{ s.section }} · {{ s.instructor }}
-    · {{ [s.capacity - s.enrolled, 0] | max }} / {{ s.capacity }} seats open
-    {% for m in s.meetings %}<span class="meeting">{{ m.day }} {{ m.start_min | fmt_time }}–{{ m.end_min | fmt_time }}</span>{% endfor %}
-    {% if basket %}
-      {% if s.course_code in in_basket %}
-        <span class="added">In basket</span>
-      {% else %}
-        <form method="post" action="{{ url_for('main.add_course', basket_id=basket._id) }}" class="inline">
-          <input type="hidden" name="code" value="{{ s.course_code }}">
-          <button type="submit">Add</button>
-        </form>
-      {% endif %}
-    {% endif %}
-  </li>
+<div class="tools">
+  <div role="status" id="count">{{ order|length }} courses</div>
+  <label><input type="checkbox" id="only"> In my basket only</label>
+</div>
+{% if pair_count %}
+<p id="overlap-summary" role="status">{{ pair_count }} {{ 'pair of sections overlaps' if pair_count == 1 else 'pairs of sections overlap' }} in your basket. The planner skips {{ 'that combination' if pair_count == 1 else 'those combinations' }}.</p>
+{% endif %}
+<div class="head matrix">
+  <span>Course</span><span>Section</span><span>Days</span><span>Time</span><span>Open seats</span><span>In basket</span>
+</div>
+<div class="listing">
+  {% for code in order %}
+  {% set course=catalog[code] %}
+  <article class="matrix" data-subject="{{ course.department }}" data-code="{{ code }}" data-search="{{ course.title }} {{ code }} {{ subjects[course.department] }}">
+    <div class="course">
+      <strong>{{ course.title }}</strong>
+      <div>{{ code }} &nbsp;·&nbsp; {{ course.credits }} credits</div>
+    </div>
+    <div class="sections">
+      {% for s in grouped[code] %}
+      <div class="section">
+        <span>{{ s.component }} {{ s.section }}</span>
+        {% set same_time = s.meetings|map(attribute='start_min')|unique|list|length == 1 and s.meetings|map(attribute='end_min')|unique|list|length == 1 %}
+        <span>{% for m in s.meetings %}{% if not loop.first %}{% if same_time %}, {% else %}<br>{% endif %}{% endif %}{{ m.day }}{% endfor %}</span>
+        <span>{% for m in s.meetings %}{% if loop.first or not same_time %}{% if not loop.first %}<br>{% endif %}{{ clock(m.start_min) }} – {{ clock(m.end_min) }}{% endif %}{% else %}TBA{% endfor %}</span>
+        <span>{{ seats_open(s.capacity,s.enrolled) }} / {{ s.capacity }}</span>
+        {% if conflicts.get(s._id) %}
+        <div class="overlap">Overlaps {{ conflicts[s._id] | join(', ') }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <form class="choose" action="{{ url_for('main.change_selection') }}" method="post">
+      <input type="hidden" name="code" value="{{ code }}">
+      <input type="hidden" name="basket_id" value="{{ current_basket or '' }}">
+      <input type="hidden" name="action" value="{{ 'remove' if code in in_basket else 'add' }}">
+      <label><input type="checkbox" aria-label="Include {{ course.title }} in basket" {% if code in in_basket %}checked{% endif %}><span>In basket</span></label>
+      <noscript>{% if code in in_basket %}<button>Remove</button>{% else %}<button>Add</button>{% endif %}</noscript>
+    </form>
+  </article>
   {% endfor %}
-</ul>
+  <p id="none"{% if order %} hidden{% endif %}>No sections match your filters. <a id="all" href="{{ home }}">Show all courses</a></p>
+</div>
+<div class="bottom"><span>Seat counts are sample data.</span>{% if plan %}<a href="{{ basket_url }}">View basket ({{ total_credits }} credits)</a>
+  {% else %}<form method="post" action="{{ url_for('main.new_basket') }}"><button class="link">New basket</button></form>{% endif %}</div>
+<script src="{{ url_for('static',filename='selection.js') }}"></script>
 {% endblock %}
