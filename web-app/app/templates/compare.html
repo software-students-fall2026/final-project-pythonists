@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='compare.css') }}">
+<section class="comparison">
+  {% if basket_id %}
+    <p><a href="{{ url_for('main.basket_page', basket_id=basket_id) }}">Back to basket</a></p>
+  {% endif %}
+  <h1>Compare schedules</h1>
+  {% if total > 2 %}
+    <form method="get" action="{{ url_for('main.results') }}">
+      {% if basket_id %}<input type="hidden" name="b" value="{{ basket_id }}">{% endif %}
+      <input type="hidden" name="i" value="{{ index }}">
+      <label for="compare">Compare schedule {{ index + 1 }} with</label>
+      <select name="compare" id="compare">
+        {% for i in range(total) if i != index %}
+          <option value="{{ i }}" {% if i == other %}selected{% endif %}>Schedule {{ i + 1 }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Update</button>
+    </form>
+  {% endif %}
+  <p>{{ summary }}
+    {% for s in pair if s.exclusive is defined and s.exclusive | length == 1 %}
+      Only Schedule {{ s.number }} meets the {{ s.exclusive[0] }} requirement.
+    {% endfor %}
+  </p>
+  <table aria-label="Schedule comparison">
+    <thead>
+      <tr>
+        <td></td>
+        {% for s in pair %}
+          <th scope="col"><a href="{{ url_for('main.results', i=s.number - 1, b=basket_id) }}">Schedule {{ s.number }}</a></th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Credits</th>
+        {% for s in pair %}
+          <td>{{ s.credits }}<small>{{ s.courses | join(', ') }}</small></td>
+        {% endfor %}
+      </tr>
+      <tr>
+        <th scope="row">Class days</th>
+        {% for s in pair %}
+          <td>{{ s.days | length }}<small>{{ s.days | join(', ') }}</small></td>
+        {% endfor %}
+      </tr>
+      <tr>
+        <th scope="row">Earliest class</th>
+        {% for s in pair %}
+          <td>{{ s.earliest | fmt_time if s.earliest is not none else 'No set time' }}</td>
+        {% endfor %}
+      </tr>
+      <tr>
+        <th scope="row">Weekly gaps</th>
+        {% for s in pair %}<td>{{ duration(s.gaps) if s.days else 'No set time' }}</td>{% endfor %}
+      </tr>
+      <tr>
+        <th scope="row">High-risk sections</th>
+        {% for s in pair %}
+          <td>{{ s.risk | length }}<small>{{ s.risk | join(', ') }}</small></td>
+        {% endfor %}
+      </tr>
+      {% if program %}
+        <tr>
+          <th scope="row">Requirements met<small>{{ program }}</small></th>
+          {% if pair[0].exclusive is defined %}
+            {% for s in pair %}
+              <td>{{ s.met | length }}
+                {% for label in s.met | sort %}
+                  <small>{{ label }}{% if label in s.exclusive %} (only here){% endif %}</small>
+                {% endfor %}
+              </td>
+            {% endfor %}
+          {% else %}
+            <td colspan="2">Requirement comparison unavailable for this pair.</td>
+          {% endif %}
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+  {% if pair[0].untimed or pair[1].untimed %}
+    <p class="note">Days, start times and gaps exclude sections without a scheduled meeting.</p>
+  {% endif %}
+  {% if basket_id and not program %}
+    <p><a href="{{ url_for('main.basket_page', basket_id=basket_id) }}">Choose a major in your basket</a> to compare requirements.</p>
+  {% endif %}
+</section>
+{% endblock %}

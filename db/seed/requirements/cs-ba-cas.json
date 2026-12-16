@@ -1,0 +1,71 @@
+{
+  "_id": "cs-ba-cas",
+  "name": "Computer Science BA (CAS)",
+  "rules": {
+    "type": "all_of",
+    "label": "CS major",
+    "children": [
+      { "type": "all_of", "label": "Introduction to Computer Science",
+        "children": [{ "type": "course", "code": "CSCI-UA 101" }] },
+      { "type": "all_of", "label": "Data Structures",
+        "children": [{ "type": "course", "code": "CSCI-UA 102" }] },
+      { "type": "all_of", "label": "Computer Systems Organization",
+        "children": [{ "type": "course", "code": "CSCI-UA 201" }] },
+      { "type": "all_of", "label": "Operating Systems",
+        "children": [{ "type": "course", "code": "CSCI-UA 202" }] },
+      { "type": "all_of", "label": "Basic Algorithms",
+        "children": [{ "type": "course", "code": "CSCI-UA 310" }] },
+      { "type": "all_of", "label": "Discrete Mathematics",
+        "children": [{ "type": "course", "code": "MATH-UA 120" }] },
+      {
+        "type": "n_of",
+        "label": "Calculus I or Mathematics for Economics I",
+        "n": 1,
+        "children": [
+          { "type": "course", "code": "MATH-UA 121" },
+          { "type": "course", "code": "MATH-UA 131" }
+        ]
+      },
+      {
+        "type": "n_of",
+        "label": "CS electives (up to two math substitutions)",
+        "n": 5,
+        "children": [
+          { "type": "pattern", "pattern": "CSCI-UA 4**" },
+          {
+            "type": "n_of",
+            "n": 1,
+            "children": [
+              {
+                "type": "n_of",
+                "n": 1,
+                "children": [
+                  { "type": "course", "code": "MATH-UA 122" },
+                  { "type": "course", "code": "MATH-UA 132" }
+                ]
+              },
+              { "type": "course", "code": "MATH-UA 140" },
+              { "type": "course", "code": "MATH-UA 185" }
+            ]
+          },
+          {
+            "type": "n_of",
+            "n": 2,
+            "children": [
+              {
+                "type": "n_of",
+                "n": 1,
+                "children": [
+                  { "type": "course", "code": "MATH-UA 122" },
+                  { "type": "course", "code": "MATH-UA 132" }
+                ]
+              },
+              { "type": "course", "code": "MATH-UA 140" },
+              { "type": "course", "code": "MATH-UA 185" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

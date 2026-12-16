@@ -1,5 +1,6 @@
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from . import data
+from .comparison import compare_schedules
 from .utils import parse_time
 
 bp = Blueprint("main", __name__)
@@ -24,7 +25,6 @@ def _get_or_404(basket_id):
     return basket
 
 def _apply(basket_id, action):
-    """Run a basket change, show any validation error, return to the basket page."""
     _get_or_404(basket_id)
     try:
         action()
@@ -86,17 +86,27 @@ def set_preferences(basket_id):
 def results():
     basket_id = request.args.get("b")
     basket = data.get_basket(basket_id) if basket_id else None
-    basket_id = basket["_id"] if basket else None  # ignore unknown basket IDs
+    basket_id = basket["_id"] if basket else None
 
-    schedules = data.get_schedules()["schedules"]
+    payload = data.get_schedules(basket)
+    schedules = payload["schedules"]
+    sample = payload.get("sample", False)
     if not schedules:
         return render_template(
             "results.html", schedule=None, index=0, total=0,
-            days=DAYS, basket_id=basket_id, audit=None,
+            days=DAYS, basket_id=basket_id, audit=None, sample=sample,
+            error=payload.get("error"),
         )
     index = request.args.get("i", default=0, type=int)
     index = max(0, min(index, len(schedules) - 1))
     schedule = schedules[index]
+    other = request.args.get("compare", type=int)
+    if other is not None and 0 <= other < len(schedules) and other != index:
+        program_id = basket["program_id"] if basket else None
+        return render_template(
+            "compare.html", index=index, other=other, total=len(schedules),
+            basket_id=basket_id, **compare_schedules(schedules, index, other, program_id),
+        )
     audit = None
     if basket and basket["program_id"]:
         codes = sorted({s["course_code"] for s in schedule["sections"]})
@@ -110,6 +120,7 @@ def results():
         basket_id=basket_id,
         audit=audit,
         schedule_ids=",".join(s["section_id"] for s in schedule["sections"]),
+        sample=sample,
     )
 
 @bp.route("/section/<section_id>")
@@ -124,6 +135,7 @@ def section_detail(section_id):
         "section.html",
         section=section,
         alternatives=alternatives,
+        backups_failed=backups.get("error", False),
         basket_id=request.args.get("b"),
         results_index=request.args.get("i", default=0, type=int),
     )
