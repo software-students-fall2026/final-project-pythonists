@@ -95,6 +95,7 @@ def results():
         return render_template(
             "results.html", schedule=None, index=0, total=0,
             days=DAYS, basket_id=basket_id, audit=None, sample=sample,
+            error=payload.get("error"),
         )
     index = request.args.get("i", default=0, type=int)
     index = max(0, min(index, len(schedules) - 1))
@@ -134,6 +135,7 @@ def section_detail(section_id):
         "section.html",
         section=section,
         alternatives=alternatives,
+        backups_failed=backups.get("error", False),
         basket_id=request.args.get("b"),
         results_index=request.args.get("i", default=0, type=int),
     )
