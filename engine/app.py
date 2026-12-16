@@ -7,6 +7,7 @@ from pymongo import MongoClient
 from werkzeug.exceptions import HTTPException
 
 from audit.routes import audit
+from scheduler.routes import scheduler
 
 
 def create_app(config=None):
@@ -21,6 +22,7 @@ def create_app(config=None):
     client = MongoClient(app.config["MONGO_URI"], connect=False, serverSelectionTimeoutMS=5000)
     app.extensions["mongo_db"] = client[app.config["MONGO_DB"]]
     app.register_blueprint(audit)
+    app.register_blueprint(scheduler)
 
     @app.get("/health")
     def health():
