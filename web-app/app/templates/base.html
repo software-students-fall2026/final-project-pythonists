@@ -11,6 +11,9 @@
   {% set current_basket = plan._id if plan else none %}
   {% set home = url_for('main.index', b=current_basket) %}
   {% set basket_url = url_for('main.basket_page', basket_id=current_basket) if plan else none %}
+  {% macro basket_label() -%}
+    <span>Basket ({{ selected|length }}<span class="wide"> course{{ 's' if selected|length != 1 }},&nbsp;</span><span class="small">)</span></span><span>{{ total_credits }} credit{{ 's' if total_credits != 1 }}<span class="wide">)</span></span>
+  {%- endmacro %}
   <header class="site">
     <div class="width">
       <a class="name" href="{{ home }}">Albert Planner</a>
@@ -20,8 +23,8 @@
         {% if request.endpoint in ('main.results', 'main.section_detail') %}
           <a href="{{ url_for('main.results', b=current_basket, i=index|default(results_index|default(none))) }}">Results</a>
         {% endif %}
-        {% if plan %}<a href="{{ basket_url }}" {% if request.endpoint == 'main.basket_page' %}aria-current="page"{% endif %}>Basket ({{ selected|length }})</a>
-        {% else %}<form method="post" action="{{ url_for('main.new_basket') }}"><button class="link">Basket ({{ selected|length }})</button></form>{% endif %}
+        {% if plan %}<a href="{{ basket_url }}" {% if request.endpoint == 'main.basket_page' %}aria-current="page"{% endif %} class="basket-total">{{ basket_label() }}</a>
+        {% else %}<form method="post" action="{{ url_for('main.new_basket') }}"><button class="link basket-total">{{ basket_label() }}</button></form>{% endif %}
       </nav>
     </div>
   </header>

@@ -22,7 +22,7 @@
       <button name="remove" value="{{ c.code }}" class="link" aria-label="Remove {{ catalog.get(c.code, {}).get('title', c.code) }}">Remove</button>
     </div>
   {% endfor %}
-  <div class="bottom"><strong>{{ selected|length }} course{{ 's' if selected|length != 1 }}</strong><span>Optional courses may be left out of a schedule.</span></div>
+  <div class="bottom"><strong>{{ selected|length }} course{{ 's' if selected|length != 1 }}, {{ total_credits }} credits</strong><span>Optional courses may be left out of a schedule.</span></div>
   {% else %}<p>Your basket is empty.</p>{% endif %}
   {% set prefs = basket.preferences %}
   <h2>Schedule preferences</h2>

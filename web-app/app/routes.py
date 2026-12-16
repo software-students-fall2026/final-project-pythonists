@@ -1,4 +1,5 @@
 from collections import defaultdict
+from itertools import combinations
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from . import data
@@ -32,7 +33,26 @@ def course_context():
     plan = data.get_basket(basket_id) if basket_id else None
     selected = plan["courses"] if plan else []
     catalog = course_catalog() if selected or request.endpoint == "main.index" else {}
-    return dict(catalog=catalog, plan=plan, selected=selected)
+    total = sum(catalog.get(c["code"], {}).get("credits", 0) for c in selected)
+    return dict(catalog=catalog, plan=plan, selected=selected, total_credits=total)
+
+
+def section_overlaps(grouped, in_basket):
+    conflicts = defaultdict(list)
+    pairs = 0
+    chosen = [s for code in grouped if code in in_basket for s in grouped[code]]
+    for a, b in combinations(chosen, 2):
+        if a["course_code"] == b["course_code"]:
+            continue
+        if any(
+            x["day"] == y["day"] and x["start_min"] < y["end_min"] and y["start_min"] < x["end_min"]
+            for x in a["meetings"] for y in b["meetings"]
+        ):
+            pairs += 1
+            for section, other in ((a, b), (b, a)):
+                label = f"{other['course_code']} {other['component']} {other['section']}"
+                conflicts[section["_id"]].append(label)
+    return conflicts, pairs
 
 
 @bp.route("/")
@@ -61,9 +81,10 @@ def index():
             text = f"{code} {course['title']} {subject}".casefold()
             return all(term in text for term in query.split())
         order = [code for code in order if matches(code)]
+    conflicts, pair_count = section_overlaps(grouped, in_basket)
     return render_template(
         "index.html", grouped=grouped, order=order, subjects=subjects, query=query,
-        in_basket=in_basket,
+        in_basket=in_basket, conflicts=conflicts, pair_count=pair_count,
     )
 
 

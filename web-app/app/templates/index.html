@@ -18,6 +18,9 @@
   <div role="status" id="count">{{ order|length }} courses</div>
   <label><input type="checkbox" id="only"> In my basket only</label>
 </div>
+{% if pair_count %}
+<p id="overlap-summary" role="status">{{ pair_count }} {{ 'pair of sections overlaps' if pair_count == 1 else 'pairs of sections overlap' }} in your basket. The planner skips {{ 'that combination' if pair_count == 1 else 'those combinations' }}.</p>
+{% endif %}
 <div class="head matrix">
   <span>Course</span><span>Section</span><span>Days</span><span>Time</span><span>Open seats</span><span>In basket</span>
 </div>
@@ -37,6 +40,9 @@
         <span>{% for m in s.meetings %}{% if not loop.first %}{% if same_time %}, {% else %}<br>{% endif %}{% endif %}{{ m.day }}{% endfor %}</span>
         <span>{% for m in s.meetings %}{% if loop.first or not same_time %}{% if not loop.first %}<br>{% endif %}{{ clock(m.start_min) }} – {{ clock(m.end_min) }}{% endif %}{% else %}TBA{% endfor %}</span>
         <span>{{ seats_open(s.capacity,s.enrolled) }} / {{ s.capacity }}</span>
+        {% if conflicts.get(s._id) %}
+        <div class="overlap">Overlaps {{ conflicts[s._id] | join(', ') }}</div>
+        {% endif %}
       </div>
       {% endfor %}
     </div>
@@ -51,7 +57,7 @@
   {% endfor %}
   <p id="none"{% if order %} hidden{% endif %}>No sections match your filters. <a id="all" href="{{ home }}">Show all courses</a></p>
 </div>
-<div class="bottom"><span>Seat counts are sample data.</span>{% if plan %}<a href="{{ basket_url }}">View basket</a>
+<div class="bottom"><span>Seat counts are sample data.</span>{% if plan %}<a href="{{ basket_url }}">View basket ({{ total_credits }} credits)</a>
   {% else %}<form method="post" action="{{ url_for('main.new_basket') }}"><button class="link">New basket</button></form>{% endif %}</div>
 <script src="{{ url_for('static',filename='selection.js') }}"></script>
 {% endblock %}
