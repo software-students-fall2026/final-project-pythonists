@@ -1,5 +1,6 @@
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from . import data
+from .comparison import compare_schedules
 from .utils import parse_time
 
 bp = Blueprint("main", __name__)
@@ -98,6 +99,13 @@ def results():
     index = request.args.get("i", default=0, type=int)
     index = max(0, min(index, len(schedules) - 1))
     schedule = schedules[index]
+    other = request.args.get("compare", type=int)
+    if other is not None and 0 <= other < len(schedules) and other != index:
+        program_id = basket["program_id"] if basket else None
+        return render_template(
+            "compare.html", index=index, other=other, total=len(schedules),
+            basket_id=basket_id, **compare_schedules(schedules, index, other, program_id),
+        )
     audit = None
     if basket and basket["program_id"]:
         codes = sorted({s["course_code"] for s in schedule["sections"]})
