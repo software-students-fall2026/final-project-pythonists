@@ -1,4 +1,6 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from collections import defaultdict
+
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from . import data
 from .comparison import compare_schedules
 from .utils import parse_time
@@ -7,16 +9,114 @@ bp = Blueprint("main", __name__)
 
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
 
+
+SUBJECTS = {
+    "CSCI-UA": "Computer Science",
+    "IMNY-UT": "Interactive Media Arts",
+    "MATH-UA": "Mathematics",
+}
+
+
+def course_catalog():
+    if "catalog" not in g:
+        db = data._db()
+        courses = db.courses.find() if db is not None else data._load("courses.json")
+        g.catalog = {course["_id"]: course for course in courses}
+    return g.catalog
+
+
+@bp.app_context_processor
+def course_context():
+    basket_id = request.view_args.get("basket_id") if request.view_args else None
+    basket_id = basket_id or request.args.get("b")
+    plan = data.get_basket(basket_id) if basket_id else None
+    selected = plan["courses"] if plan else []
+    catalog = course_catalog() if selected or request.endpoint == "main.index" else {}
+    return dict(catalog=catalog, plan=plan, selected=selected)
+
+
 @bp.route("/")
 def index():
-    query = request.args.get("q", "")
     basket_id = request.args.get("b")
     basket = data.get_basket(basket_id) if basket_id else None
     in_basket = {c["code"] for c in basket["courses"]} if basket else set()
-    results = data.search_sections(query)
+    term = basket["term"] if basket else "2027SP"
+    db = data._db()
+    sections = db.sections.find({"term": term}) if db is not None else data._load("sections.json")
+    catalog = course_catalog()
+    grouped = defaultdict(list)
+    for section in sections:
+        if section["term"] == term and section["course_code"] in catalog:
+            grouped[section["course_code"]].append(section)
+    for values in grouped.values():
+        values.sort(key=lambda s: s["section"])
+    departments = sorted({catalog[code]["department"] for code in grouped})
+    subjects = {dept: SUBJECTS.get(dept, dept) for dept in departments}
+    query = request.args.get("q", "").strip().casefold()
+    order = sorted(grouped, key=lambda code: (code.split()[0], code.split()[-1].zfill(6)))
+    if query:
+        def matches(code):
+            course = catalog[code]
+            subject = subjects[course["department"]]
+            text = f"{code} {course['title']} {subject}".casefold()
+            return all(term in text for term in query.split())
+        order = [code for code in order if matches(code)]
     return render_template(
-        "index.html", query=query, results=results, basket=basket, in_basket=in_basket
+        "index.html", grouped=grouped, order=order, subjects=subjects, query=query,
+        in_basket=in_basket,
     )
+
+
+@bp.post("/catalog")
+def change_selection():
+    code = request.form["code"]
+    basket_id = request.form.get("basket_id")
+    if code not in data.known_course_codes():
+        abort(400)
+    action = request.form.get("action")
+    if action not in {"add", "remove"} or (action == "remove" and not basket_id):
+        abort(400)
+    basket = _get_or_404(basket_id) if basket_id else data.create_basket()
+    try:
+        if action == "remove":
+            data.remove_course(basket["_id"], code)
+        else:
+            data.add_course(basket["_id"], code)
+    except ValueError as exc:
+        flash(str(exc))
+    return redirect(url_for("main.index", b=basket["_id"]))
+
+
+@bp.post("/basket/<basket_id>/plan")
+def plan_week(basket_id):
+    basket = _get_or_404(basket_id)
+    try:
+        days = request.form.get("max_days")
+        if days and days not in {"1", "2", "3", "4", "5", "6", "7"}:
+            raise ValueError("Max days must be between 1 and 7.")
+        earliest = parse_time(request.form.get("earliest_start", ""))
+        program = request.form.get("program_id", "")
+        priorities = {c["code"]: request.form.get(c["code"], c["priority"]) for c in basket["courses"]}
+        if any(p not in data.PRIORITIES for p in priorities.values()):
+            raise ValueError("Choose a priority for each course.")
+        if program and not any(p["_id"] == program for p in data.list_programs()):
+            raise ValueError("Select a listed major.")
+        data.set_preferences(basket_id, earliest, int(days) if days else None, "minimize_gaps" in request.form)
+        data.set_program(basket_id, program)
+        for course in basket["courses"]:
+            code = course["code"]
+            if course["priority"] != priorities[code]:
+                data.set_priority(basket_id, code, priorities[code])
+        if "remove" in request.form:
+            data.remove_course(basket_id, request.form["remove"])
+        elif request.form.get("action") == "catalog":
+            return redirect(url_for("main.index", b=basket_id))
+        elif request.form.get("action") == "generate" and basket["courses"]:
+            return redirect(url_for("main.results", b=basket_id))
+    except ValueError as exc:
+        flash(str(exc))
+    return redirect(url_for("main.basket_page", basket_id=basket_id))
+
 
 def _get_or_404(basket_id):
     basket = data.get_basket(basket_id)
