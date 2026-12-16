@@ -16,5 +16,13 @@
     "department": "MATH-UA",
     "title": "Discrete Mathematics",
     "credits": 4
-  }
+  },
+  { "_id": "CSCI-UA 101", "department": "CSCI-UA", "title": "Introduction to Computer Science", "credits": 4 },
+  { "_id": "CSCI-UA 102", "department": "CSCI-UA", "title": "Data Structures", "credits": 4 },
+  { "_id": "CSCI-UA 201", "department": "CSCI-UA", "title": "Computer Systems Organization", "credits": 4 },
+  { "_id": "CSCI-UA 310", "department": "CSCI-UA", "title": "Basic Algorithms", "credits": 4 },
+  { "_id": "CSCI-UA 480", "department": "CSCI-UA", "title": "Special Topics in Computer Science", "credits": 4 },
+  { "_id": "MATH-UA 121", "department": "MATH-UA", "title": "Calculus I", "credits": 4 },
+  { "_id": "IMNY-UT 101", "department": "IMNY-UT", "title": "Creative Computing", "credits": 4 },
+  { "_id": "IMNY-UT 102", "department": "IMNY-UT", "title": "Communications Lab", "credits": 4 }
 ]

@@ -47,5 +47,111 @@
     "section": "002", "component": "LEC", "linked_component_ids": [],
     "meetings": [ { "day": "Mon", "start_min": 840, "end_min": 915 }, { "day": "Wed", "start_min": 840, "end_min": 915 } ],
     "instructor": "Staff", "capacity": 80, "enrolled": 75
+  },
+  {
+    "_id": "2027SP-CSCI-UA-101-001", "term": "2027SP", "course_code": "CSCI-UA 101",
+    "section": "001", "component": "LEC",
+    "linked_component_ids": ["2027SP-CSCI-UA-101-002", "2027SP-CSCI-UA-101-003"],
+    "meetings": [ { "day": "Mon", "start_min": 570, "end_min": 645 }, { "day": "Wed", "start_min": 570, "end_min": 645 } ],
+    "instructor": "Staff", "capacity": 100, "enrolled": 95
+  },
+  {
+    "_id": "2027SP-CSCI-UA-101-002", "term": "2027SP", "course_code": "CSCI-UA 101",
+    "section": "002", "component": "REC", "linked_component_ids": [],
+    "meetings": [ { "day": "Fri", "start_min": 570, "end_min": 645 } ],
+    "instructor": "Staff", "capacity": 25, "enrolled": 24
+  },
+  {
+    "_id": "2027SP-CSCI-UA-101-003", "term": "2027SP", "course_code": "CSCI-UA 101",
+    "section": "003", "component": "REC", "linked_component_ids": [],
+    "meetings": [ { "day": "Fri", "start_min": 750, "end_min": 825 } ],
+    "instructor": "Staff", "capacity": 25, "enrolled": 10
+  },
+  {
+    "_id": "2027SP-CSCI-UA-101-004", "term": "2027SP", "course_code": "CSCI-UA 101",
+    "section": "004", "component": "LEC",
+    "linked_component_ids": ["2027SP-CSCI-UA-101-005"],
+    "meetings": [ { "day": "Tue", "start_min": 660, "end_min": 735 }, { "day": "Thu", "start_min": 660, "end_min": 735 } ],
+    "instructor": "Staff", "capacity": 100, "enrolled": 70
+  },
+  {
+    "_id": "2027SP-CSCI-UA-101-005", "term": "2027SP", "course_code": "CSCI-UA 101",
+    "section": "005", "component": "REC", "linked_component_ids": [],
+    "meetings": [ { "day": "Fri", "start_min": 840, "end_min": 915 } ],
+    "instructor": "Staff", "capacity": 25, "enrolled": 20
+  },
+  {
+    "_id": "2027SP-CSCI-UA-102-001", "term": "2027SP", "course_code": "CSCI-UA 102",
+    "section": "001", "component": "LEC",
+    "linked_component_ids": ["2027SP-CSCI-UA-102-002", "2027SP-CSCI-UA-102-003"],
+    "meetings": [ { "day": "Tue", "start_min": 570, "end_min": 645 }, { "day": "Thu", "start_min": 570, "end_min": 645 } ],
+    "instructor": "Staff", "capacity": 90, "enrolled": 81
+  },
+  {
+    "_id": "2027SP-CSCI-UA-102-002", "term": "2027SP", "course_code": "CSCI-UA 102",
+    "section": "002", "component": "REC", "linked_component_ids": [],
+    "meetings": [ { "day": "Wed", "start_min": 930, "end_min": 1005 } ],
+    "instructor": "Staff", "capacity": 30, "enrolled": 15
+  },
+  {
+    "_id": "2027SP-CSCI-UA-102-003", "term": "2027SP", "course_code": "CSCI-UA 102",
+    "section": "003", "component": "REC", "linked_component_ids": [],
+    "meetings": [ { "day": "Fri", "start_min": 660, "end_min": 735 } ],
+    "instructor": "Staff", "capacity": 30, "enrolled": 29
+  },
+  {
+    "_id": "2027SP-CSCI-UA-201-001", "term": "2027SP", "course_code": "CSCI-UA 201",
+    "section": "001", "component": "LEC", "linked_component_ids": [],
+    "meetings": [ { "day": "Mon", "start_min": 750, "end_min": 825 }, { "day": "Wed", "start_min": 750, "end_min": 825 } ],
+    "instructor": "Staff", "capacity": 80, "enrolled": 50
+  },
+  {
+    "_id": "2027SP-CSCI-UA-310-001", "term": "2027SP", "course_code": "CSCI-UA 310",
+    "section": "001", "component": "LEC", "linked_component_ids": [],
+    "meetings": [ { "day": "Mon", "start_min": 660, "end_min": 735 }, { "day": "Wed", "start_min": 660, "end_min": 735 } ],
+    "instructor": "Staff", "capacity": 60, "enrolled": 57
+  },
+  {
+    "_id": "2027SP-CSCI-UA-310-002", "term": "2027SP", "course_code": "CSCI-UA 310",
+    "section": "002", "component": "LEC", "linked_component_ids": [],
+    "meetings": [ { "day": "Tue", "start_min": 1110, "end_min": 1185 }, { "day": "Thu", "start_min": 1110, "end_min": 1185 } ],
+    "instructor": "Staff", "capacity": 60, "enrolled": 30
+  },
+  {
+    "_id": "2027SP-CSCI-UA-480-001", "term": "2027SP", "course_code": "CSCI-UA 480",
+    "section": "001", "component": "LEC", "linked_component_ids": [],
+    "meetings": [ { "day": "Wed", "start_min": 1020, "end_min": 1170 } ],
+    "instructor": "Staff", "capacity": 30, "enrolled": 22
+  },
+  {
+    "_id": "2027SP-MATH-UA-121-001", "term": "2027SP", "course_code": "MATH-UA 121",
+    "section": "001", "component": "LEC",
+    "linked_component_ids": ["2027SP-MATH-UA-121-002"],
+    "meetings": [ { "day": "Mon", "start_min": 480, "end_min": 555 }, { "day": "Wed", "start_min": 480, "end_min": 555 } ],
+    "instructor": "Staff", "capacity": 120, "enrolled": 100
+  },
+  {
+    "_id": "2027SP-MATH-UA-121-002", "term": "2027SP", "course_code": "MATH-UA 121",
+    "section": "002", "component": "REC", "linked_component_ids": [],
+    "meetings": [ { "day": "Tue", "start_min": 480, "end_min": 555 } ],
+    "instructor": "Staff", "capacity": 30, "enrolled": 20
+  },
+  {
+    "_id": "2027SP-IMNY-UT-101-001", "term": "2027SP", "course_code": "IMNY-UT 101",
+    "section": "001", "component": "LEC", "linked_component_ids": [],
+    "meetings": [ { "day": "Tue", "start_min": 750, "end_min": 900 }, { "day": "Thu", "start_min": 750, "end_min": 900 } ],
+    "instructor": "Staff", "capacity": 16, "enrolled": 15
+  },
+  {
+    "_id": "2027SP-IMNY-UT-101-002", "term": "2027SP", "course_code": "IMNY-UT 101",
+    "section": "002", "component": "LEC", "linked_component_ids": [],
+    "meetings": [ { "day": "Mon", "start_min": 930, "end_min": 1080 }, { "day": "Wed", "start_min": 930, "end_min": 1080 } ],
+    "instructor": "Staff", "capacity": 16, "enrolled": 8
+  },
+  {
+    "_id": "2027SP-IMNY-UT-102-001", "term": "2027SP", "course_code": "IMNY-UT 102",
+    "section": "001", "component": "LEC", "linked_component_ids": [],
+    "meetings": [ { "day": "Fri", "start_min": 570, "end_min": 720 } ],
+    "instructor": "Staff", "capacity": 16, "enrolled": 12
   }
 ]
