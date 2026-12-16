@@ -47,3 +47,6 @@ def test_limit():
 
 def test_empty_schedule_not_returned():
     assert run_generator([A1], optional=["A"], high=0) == []
+
+def test_must_courses_over_the_credit_limit():
+    assert run_generator([A2, B1], must=["A", "B"], high=4) == []
