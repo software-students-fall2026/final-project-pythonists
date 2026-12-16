@@ -70,17 +70,17 @@ def test_schedules_call_engine(monkeypatch):
         "limit": 50,
     })]
 
-def test_schedules_sample_on_error_status(monkeypatch):
+def test_schedules_show_engine_error(monkeypatch):
     monkeypatch.setenv("ENGINE_URL", "http://engine:5001")
-    monkeypatch.setattr(requests, "post", lambda url, json, timeout: FakeResponse(404))
-    assert data.get_schedules(BASKET)["sample"] is True
+    monkeypatch.setattr(requests, "post", lambda url, json, timeout: FakeResponse(400, {"error": "Unknown course"}))
+    assert data.get_schedules(BASKET)["error"] == "Unknown course"
 
-def test_schedules_sample_when_engine_unreachable(monkeypatch):
+def test_schedules_error_when_engine_unreachable(monkeypatch):
     def fail(url, json, timeout):
         raise requests.Timeout("slow")
     monkeypatch.setenv("ENGINE_URL", "http://engine:5001")
     monkeypatch.setattr(requests, "post", fail)
-    assert data.get_schedules(BASKET)["sample"] is True
+    assert "not responding" in data.get_schedules(BASKET)["error"]
 
 def test_results_page_shows_sample_note_only_for_sample(monkeypatch):
     client = create_app({"TESTING": True}).test_client()
