@@ -32,7 +32,7 @@
 </table>
 {% endif %}
 
-<h2>Program</h2>
+<h2>Major</h2>
 <form method="post" action="{{ url_for('main.set_program', basket_id=basket._id) }}">
   <select name="program_id">
     <option value="">None</option>
@@ -40,7 +40,7 @@
     <option value="{{ p._id }}" {% if basket.program_id == p._id %}selected{% endif %}>{{ p.name }}</option>
     {% endfor %}
   </select>
-  <button type="submit">Save program</button>
+  <button type="submit">Save Major</button>
 </form>
 
 <h2>Preferences</h2>
