@@ -1,3 +1,5 @@
+"""Weekly meeting times and the rule for when they conflict."""
+
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -7,6 +9,7 @@ class Interval:
     end_min: int
 
     def overlaps(self, other):
+        """Return True if both meet at the same time. Back-to-back is allowed."""
         return (
             self.day == other.day
             and self.start_min < other.end_min
@@ -20,6 +23,7 @@ def section_interval(section):
     ]
 
 def section_conflict(classOne, classTwo):
+    """Return True if any meetings overlap. Sections without times never conflict."""
     return any(
         a.overlaps(b)
         for a in section_interval(classOne)

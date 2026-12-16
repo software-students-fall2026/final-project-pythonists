@@ -1,7 +1,10 @@
+"""Turn a course's sections into the combinations a student can enroll in."""
+
 from .intervals import section_conflict
 
 
 def course_options(sections):
+    """Return each primary section alone, or paired with exactly one linked section."""
     by_id = {s["_id"]: s for s in sections}
 
     linked_ids = set()
@@ -10,6 +13,7 @@ def course_options(sections):
 
     options = []
     for s in sections:
+        # Linked sections and recitations can't be taken on their own
         if s["_id"] in linked_ids or s["component"] in ("REC", "RCT"):
             continue
 
