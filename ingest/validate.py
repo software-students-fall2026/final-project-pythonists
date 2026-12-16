@@ -1,7 +1,4 @@
-import json
-import os
-import sys
-from pathlib import Path
+"""Check cleaned records before ingest saves them"""
 
 DAYS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
 COMPONENTS = {"LEC", "REC", "LAB", "SEM"}
@@ -101,53 +98,3 @@ def validate_requirements(docs):
         else:
             errors += validate_rule(d["rules"], f"requirements {i}.rules")
     return errors
-
-def load_json(path):
-    if not path.exists():
-        print(f"skip: {path.name} not found")
-        return None
-    data = json.loads(path.read_text())
-    if not isinstance(data, list):
-        sys.exit(f"error: {path.name} must be a JSON array of documents")
-    return data
-
-def main():
-    from pymongo import MongoClient, ReplaceOne
-
-    seed_dir = Path(os.environ.get("SEED_DIR", Path(__file__).parent / "data"))
-    client = MongoClient(os.environ["MONGO_URI"], serverSelectionTimeoutMS=5000)
-    db = client[os.environ["MONGO_DB"]]
-
-    courses = load_json(seed_dir / "courses.json")
-    sections = load_json(seed_dir / "sections.json")
-    requirements = load_json(seed_dir / "requirements.json")
-
-    course_codes = {d["_id"] for d in db.courses.find({}, {"_id": 1})}
-    course_codes |= {d.get("_id") for d in (courses or [])}
-    section_ids = {d["_id"] for d in db.sections.find({}, {"_id": 1})}
-    section_ids |= {d.get("_id") for d in (sections or [])}
-
-    errors = []
-    if courses:
-        errors += validate_courses(courses)
-    if sections:
-        errors += validate_sections(sections, course_codes, section_ids)
-    if requirements:
-        errors += validate_requirements(requirements)
-    if errors:
-        print("Validation failed, nothing was written:")
-        for e in errors:
-            print(f"  - {e}")
-        sys.exit(1)
-
-    for name, docs in (("courses", courses), ("sections", sections),
-                       ("requirements", requirements)):
-        if not docs:
-            continue
-        ops = [ReplaceOne({"_id": d["_id"]}, d, upsert=True) for d in docs]
-        result = db[name].bulk_write(ops)
-        print(f"{name}: {len(docs)} documents "
-              f"({result.upserted_count} new, {result.modified_count} updated)")
-
-if __name__ == "__main__":
-    main()
