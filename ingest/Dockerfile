@@ -5,8 +5,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN pip install --no-cache-dir pipenv
-COPY Pipfile Pipfile.lock ./
+COPY ingest/Pipfile ingest/Pipfile.lock ./
 RUN pipenv install --system --deploy
 
-COPY . .
+COPY ingest/ .
+COPY db/seed ./seed
+ENV SEED_DIR=/app/seed
 CMD ["python", "main.py"]
